@@ -40,6 +40,8 @@
   #hisob, #xabar:not(:empty), #sorovlar > p, #xonam > p, #sorovim > p {
     border-radius:14px; padding:10px 14px; margin:8px 0; font-size:14px }
   #bandqil { border-radius:18px; padding:14px }
+  #yangiXona { border-radius:18px; padding:14px; margin-top:12px }
+  .karta summary { margin-top:10px; color:var(--asosiy); font-weight:600; cursor:pointer }
 
   input, select, button { box-sizing:border-box; width:100%; margin-top:8px; padding:12px 14px;
         font:inherit; font-size:16px; border-radius:12px; border:1px solid rgba(255,255,255,.7);
@@ -178,7 +180,14 @@
   </div>
 </div>
 <div id="bosh" hidden></div>
-<div id="xonalarB" hidden><p id="hisob"></p><div id="xonalar"></div></div>
+<div id="xonalarB" hidden><p id="hisob"></p><div id="xonalar"></div>
+  <div id="yangiXona" class="oyna" hidden>
+    <b>Yangi xona</b>
+    <input id="yRaqam" type="number" inputmode="numeric" placeholder="Xona raqami (masalan, 109)">
+    <input id="yNarx" type="number" inputmode="numeric" placeholder="Narxi, so'm">
+    <button id="xonaQoshBtn">Qo'shish</button>
+  </div>
+</div>
 <div id="sorovlar" hidden></div>
 <div id="tarix" hidden>
   <div id="grafik" class="oyna">
@@ -384,6 +393,14 @@ function xonaKarta(x) {
     const i = el("input");
     i.placeholder = "Mehmon ismi";
     m.append(i, tugma("Band qilish", () => yubor("band", { raqam: x.raqam, ism: i.value })));
+    const d = el("details"), n = el("input");
+    n.type = "number";
+    n.inputMode = "numeric";
+    n.value = x.narx;
+    d.append(el("summary", "Tahrirlash"), n,
+      tugma("Narxni saqlash", () => yubor("narx", { raqam: x.raqam, narx: n.value })),
+      ikkiBosish("Xonani o'chirish", () => yubor("xonaOchir", { raqam: x.raqam })));
+    m.append(d);
   }
   return k;
 }
@@ -506,7 +523,8 @@ function chiz(d) {
   if (rol === "tashqi" && token) { token = ""; delete headers.Authorization; try { localStorage.removeItem("token"); } catch {} }
   const bandlar = d.xonalar.filter((x) => x.band);
   const summa = (r) => r.reduce((s, x) => s + x.narx, 0);
-  $("hisob").textContent = `Band xonalar: ${bandlar.length}/8`;
+  $("hisob").textContent = `Band xonalar: ${bandlar.length}/${d.xonalar.length}`;
+  $("yangiXona").hidden = rol !== "admin";
   $("xonalar").replaceChildren(...d.xonalar.map(xonaKarta));
   if (rol === "admin") {
     soni = d.sorovlar.length;
@@ -523,7 +541,7 @@ function chiz(d) {
     $("tanlov").value = eski;
     if ($("tanlov").selectedIndex < 0) $("tanlov").value = "";
     royxat("xonam", d.xonalar.filter((x) => x.meniki).map(meningXonam), "Hozircha yo'q.");
-    royxat("sorovim", d.sorovlar.map((s) => meningSorovim(s, d.xonalar.find((x) => x.raqam === s.raqam).narx)), "Hozircha yo'q.");
+    royxat("sorovim", d.sorovlar.map((s) => meningSorovim(s, d.xonalar.find((x) => x.raqam === s.raqam)?.narx || 0)), "Hozircha yo'q.");
   }
   korsat();
 }
@@ -616,6 +634,7 @@ $("botHavola").onclick = (e) => {
 $("dOk").onclick = dialogYop;
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" || e.key === "Enter") dialogYop(); });
 $("tolab").onclick = () => band(true);
+$("xonaQoshBtn").onclick = () => yubor("xonaQosh", { raqam: $("yRaqam").value, narx: $("yNarx").value });
 $("keyin").onclick = () => band(false);
 
 // sahifa qayta yuklansa, tarixdagi eski holat tozalanadi

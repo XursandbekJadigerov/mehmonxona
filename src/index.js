@@ -401,8 +401,42 @@ export default {
       return ok("Tarix tozalandi.");
     }
 
+    // ---- Xonalarni boshqarish ----
+    const narxYaroqli = (n) => Number.isInteger(n) && n >= 1000 && n <= 100000000;
+    const NARX_XATO = "Narx 1 000 dan 100 000 000 gacha butun son bo'lishi kerak.";
+    if (yol === "/api/xonaQosh") {
+      const narx = Number(tana.narx);
+      if (!Number.isInteger(raqam) || raqam < 100 || raqam > 999) return xato("Xona raqami 100 dan 999 gacha bo'lishi kerak.");
+      if (!narxYaroqli(narx)) return xato(NARX_XATO);
+      const r = await q("INSERT OR IGNORE INTO xonalar (raqam, narx) VALUES (?, ?)", raqam, narx).run();
+      if (!r.meta.changes) return xato("Bunday raqamli xona bor!");
+      await tarix(`Xona qo'shildi: ${raqam}, ${pulM(narx)} so'm`);
+      return ok("Xona qo'shildi.");
+    }
+
     const x = await xona();
     if (!x) return xato("Bunday xona yo'q!");
+
+    if (yol === "/api/narx") {
+      const narx = Number(tana.narx);
+      if (!narxYaroqli(narx)) return xato(NARX_XATO);
+      const r = await q("UPDATE xonalar SET narx = ? WHERE raqam = ? AND mehmon = ''", narx, raqam).run();
+      if (!r.meta.changes) return xato("Band xonaning narxini o'zgartirib bo'lmaydi!");
+      await tarix(`Narx o'zgardi: xona ${raqam}, ${pulM(x.narx)} → ${pulM(narx)} so'm`);
+      return ok("Narx saqlandi.");
+    }
+
+    if (yol === "/api/xonaOchir") {
+      const r = await q("DELETE FROM xonalar WHERE raqam = ? AND mehmon = ''", raqam).run();
+      if (!r.meta.changes) return xato("Band xonani o'chirib bo'lmaydi!");
+      // Shu xonaga kutilayotgan so'rovlar rad etiladi, obunalar o'chiriladi
+      const kutilgan = (await q("SELECT tg_id FROM sorovlar WHERE raqam = ? AND holat = 'kutilmoqda'", raqam).all()).results;
+      await q("UPDATE sorovlar SET holat = 'rad etildi' WHERE raqam = ? AND holat = 'kutilmoqda'", raqam).run();
+      await q("DELETE FROM kutish WHERE raqam = ?", raqam).run();
+      for (const s of kutilgan) ctx.waitUntil(xabarYubor(env, s.tg_id, `❌ So'rovingiz rad etildi\nXona ${raqam} endi mavjud emas.`));
+      await tarix(`Xona o'chirildi: ${raqam}`);
+      return ok("Xona o'chirildi.");
+    }
 
     if (yol === "/api/band") {
       const ism = String(tana.ism || "").trim().replace(/\s+/g, " ").slice(0, 60);
