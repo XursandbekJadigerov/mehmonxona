@@ -49,6 +49,7 @@
            transition:transform .06s, opacity .15s }
   button:active { transform:scale(.98); opacity:.9 }
   button.rad { background:rgba(214,69,69,.16); color:#b42f2f }
+  #tozalaBlok button { margin-top:12px; background:rgba(255,255,255,.84) }
 
   /* iOS uslubidagi pastki panel */
   body { padding-bottom:calc(92px + env(safe-area-inset-bottom)) }
@@ -189,6 +190,7 @@
   </div>
   <h3>Yozuvlar</h3>
   <div id="yozuvlar"></div>
+  <div id="tozalaBlok"></div>
 </div>
 <div id="bandqil" hidden>
   <input id="ism" placeholder="Ism" maxlength="30" autocomplete="given-name">
@@ -510,6 +512,8 @@ function chiz(d) {
     soni = d.sorovlar.length;
     royxat("sorovlar", d.sorovlar.map(sorovKarta), "Yangi so'rov yo'q.");
     royxat("yozuvlar", d.yozuvlar.map((y) => el("p", `${y.vaqt} · ${y.matn}`)), "Tarix bo'sh.");
+    $("tozalaBlok").replaceChildren(...(d.yozuvlar.length
+      ? [ikkiBosish("Tarixni tozalash", () => yubor("tarixTozala", {}))] : []));
     daromad = d.daromad || [];
     grafikChiz();
   } else if (rol === "mehmon") {

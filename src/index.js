@@ -395,6 +395,12 @@ export default {
       return ok("So'rov " + holat + ".");
     }
 
+    // Tarix yozuvlarini tozalash. Daromad daftari (tolovlar) o'chirilmaydi.
+    if (yol === "/api/tarixTozala") {
+      await q("DELETE FROM tarix").run();
+      return ok("Tarix tozalandi.");
+    }
+
     const x = await xona();
     if (!x) return xato("Bunday xona yo'q!");
 
