@@ -1,0 +1,10 @@
+# Nusxa oling: cp .dev.vars.example .dev.vars  va haqiqiy qiymatlarni yozing.
+# Ishlab chiqarishda (deploy) bu qiymatlar Cloudflare'da saqlanadi:
+#   npx wrangler secret put BOT_TOKEN   (va boshqalar)
+
+# BotFather bergan bot tokeni
+BOT_TOKEN=bu_yerga_bot_tokeni
+# Telegram webhook maxfiy kaliti: faqat harf, raqam, _ va -, 20+ belgi
+WEBHOOK_SECRET=bu_yerga_tasodifiy_sir
+# Adminlarning Telegram ID'lari, vergul bilan ajratilgan
+ADMIN_IDS=123456789,987654321

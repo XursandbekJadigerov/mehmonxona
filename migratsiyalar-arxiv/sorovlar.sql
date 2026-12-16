@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS sorovlar (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  tg_id TEXT NOT NULL,
+  ism TEXT NOT NULL,
+  familiya TEXT NOT NULL,
+  raqam INTEGER NOT NULL,
+  holat TEXT NOT NULL DEFAULT 'kutilmoqda'
+);

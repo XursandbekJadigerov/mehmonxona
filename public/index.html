@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mehmonxona</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root { --matn:#14171c; --xira:#4b5563; --yashil:#2e9e5b; --qizil:#d64545; --asosiy:#2f6fed;
+          --oyna:rgba(255,255,255,.62); --chet:rgba(255,255,255,.55);
+          --soya:0 8px 28px rgba(8,12,24,.28) }
+  * { -webkit-tap-highlight-color:transparent }
+  html { background:#0d1424 }
+  body { margin:0; padding:16px; min-height:100vh; font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+         color:var(--matn); color-scheme:light; line-height:1.4 }
+  [hidden] { display:none !important }
+
+  /* orqa fon */
+  #fon { position:fixed; inset:0; z-index:-2; background:#0d1424 url(/fon.jpg) center top / cover no-repeat;
+         transition:filter .45s ease, transform .45s ease }
+  #fon::after { content:""; position:absolute; inset:0;
+         background:linear-gradient(180deg, rgba(8,12,24,.15) 0%, rgba(8,12,24,.55) 100%);
+         transition:background .45s ease }
+  body:not(.bosh) #fon { filter:blur(16px); transform:scale(1.12) }
+  body:not(.bosh) #fon::after { background:rgba(8,12,24,.45) }
+
+  header { display:flex; align-items:center; gap:12px; margin-bottom:12px; position:relative; z-index:30 }
+  h2 { margin:0; font-size:24px; font-weight:700; letter-spacing:-.01em; color:#fff;
+       text-shadow:0 2px 12px rgba(0,0,0,.45) }
+  h3 { margin:20px 0 8px; font-size:15px; font-weight:600; color:#fff; text-shadow:0 1px 8px rgba(0,0,0,.5) }
+  p { margin:8px 0 }
+  small { color:rgba(255,255,255,.8) }
+
+  /* shaffof (oyna) elementlar */
+  .oyna, .karta, #hisob, #xabar:not(:empty), #kirishForma, #hisobKarta, #bandqil, #sorovlar > p, #xonam > p, #sorovim > p {
+    background:var(--oyna); border:1px solid var(--chet);
+    -webkit-backdrop-filter:blur(18px) saturate(160%); backdrop-filter:blur(18px) saturate(160%);
+    box-shadow:var(--soya) }
+  #hisob, #xabar:not(:empty), #sorovlar > p, #xonam > p, #sorovim > p {
+    border-radius:14px; padding:10px 14px; margin:8px 0; font-size:14px }
+  #bandqil { border-radius:18px; padding:14px }
+
+  input, select, button { box-sizing:border-box; width:100%; margin-top:8px; padding:12px 14px;
+        font:inherit; font-size:16px; border-radius:12px; border:1px solid rgba(255,255,255,.7);
+        background:rgba(255,255,255,.7); color:var(--matn); outline:none }
+  input:focus, select:focus { border-color:var(--asosiy); box-shadow:0 0 0 3px rgba(47,111,237,.25) }
+  button { border:0; background:var(--asosiy); color:#fff; font-weight:600; cursor:pointer;
+           transition:transform .06s, opacity .15s }
+  button:active { transform:scale(.98); opacity:.9 }
+  button.rad { background:rgba(214,69,69,.16); color:#b42f2f }
+
+  /* iOS uslubidagi pastki panel */
+  body { padding-bottom:calc(92px + env(safe-area-inset-bottom)) }
+  #tablar { position:fixed; left:0; right:0; bottom:0; z-index:40; display:flex; justify-content:space-around;
+            padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+            background:rgba(255,255,255,.84); border-top:1px solid rgba(0,0,0,.08);
+            -webkit-backdrop-filter:blur(24px) saturate(180%); backdrop-filter:blur(24px) saturate(180%) }
+  #tablar .tab { position:relative; flex:1; width:auto; margin:0; padding:6px 0 4px; border-radius:12px;
+                 background:transparent; color:#8a8f98; font-weight:500; font-size:10.5px;
+                 display:flex; flex-direction:column; align-items:center; gap:3px; transition:color .15s }
+  #tablar .tab svg { width:25px; height:25px }
+  #tablar .tab.faol { color:var(--asosiy) }
+  #tablar .tab i { position:absolute; top:1px; left:calc(50% + 6px); min-width:17px; height:17px; padding:0 4px;
+                   box-sizing:border-box; border-radius:9px; background:#ff3b30; color:#fff; font-style:normal;
+                   font-size:11px; font-weight:700; line-height:17px; text-align:center }
+
+  /* bosh sahifa: bino ko'rinib tursin */
+  body.bosh h2 { font-size:30px }
+  #bosh { margin-top:44vh }
+  #bosh p { color:#fff; font-size:17px; text-shadow:0 2px 10px rgba(0,0,0,.55) }
+  #bosh button { background:var(--oyna); color:var(--matn); text-align:left; padding:16px 18px;
+                 font-size:17px; font-weight:600; margin-top:12px; border:1px solid var(--chet);
+                 -webkit-backdrop-filter:blur(18px) saturate(160%); backdrop-filter:blur(18px) saturate(160%);
+                 box-shadow:var(--soya) }
+
+  #hisob { color:var(--matn) }
+  #xonalar { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+  .karta { border-radius:18px; padding:14px; margin-bottom:12px; border-left:4px solid var(--yashil);
+           overflow-wrap:anywhere }
+  #xonalar .karta { margin-bottom:0; padding:0; overflow:hidden }
+  #xonalar .karta img { display:block; width:100%; aspect-ratio:4/3; object-fit:cover }
+  .karta > .malumot { color:var(--matn); font-size:inherit; margin-top:0; padding:10px 12px 12px }
+  .malumot > div { color:var(--xira); font-size:14px; margin-top:2px }
+  .karta.band { border-left-color:var(--qizil) }
+  .karta b { font-size:17px }
+  .karta > div { color:var(--xira); font-size:14px; margin-top:2px }
+  #men:empty { display:none }
+  #kirTugma, #botHavola { display:block; box-sizing:border-box; width:100%; margin-top:12px; padding:16px 18px;
+            font-size:17px; font-weight:600; text-align:left; text-decoration:none; cursor:pointer;
+            background:var(--oyna); color:var(--matn); border:1px solid var(--chet); border-radius:12px;
+            -webkit-backdrop-filter:blur(18px) saturate(160%); backdrop-filter:blur(18px) saturate(160%);
+            box-shadow:var(--soya) }
+
+  /* xabar oynasi: ekran markazida, orqa fon xiralashadi */
+  #dialogFon { position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center;
+               padding:24px; background:rgba(8,12,24,.5);
+               -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); animation:paydo .18s ease-out }
+  #dialog { width:100%; max-width:320px; box-sizing:border-box; padding:22px 20px 18px; text-align:center;
+            border-radius:22px; background:rgba(255,255,255,.88); border:1px solid rgba(255,255,255,.7);
+            box-shadow:0 18px 50px rgba(0,0,0,.35); animation:chiq .2s ease-out }
+  #dSarlavha { margin:0 0 8px; font-size:22px; font-weight:700; color:var(--matn); text-shadow:none }
+  #dSarlavha.xato { color:#c0392b }
+  #dSarlavha.ok { color:#1d7f45 }
+  #dSarlavha.aloqa { color:#b26a00 }
+  #dMatn { margin:0 0 14px; color:var(--matn); font-size:16px; overflow-wrap:anywhere }
+  #dialog button { margin-top:0 }
+  #dialog.qisqa #dSarlavha { margin-bottom:18px; font-size:26px }
+  @keyframes paydo { from { opacity:0 } to { opacity:1 } }
+  @keyframes chiq { from { opacity:0; transform:scale(.92) } to { opacity:1; transform:none } }
+
+  /* kirish va login-parol */
+  #kirishTanlov { margin-top:44vh }
+  #kirishTanlov small { color:#fff; text-shadow:0 2px 10px rgba(0,0,0,.55); font-size:14px }
+  #kirishForma { margin-top:26vh }
+  #kirishForma, #hisobKarta { border-radius:18px; padding:14px }
+  #kirishForma h3, #hisobKarta h4 { margin:0 0 4px; color:var(--matn); text-shadow:none }
+  #hisobKarta h4 { margin-top:18px; font-size:15px; color:var(--xira) }
+  #hisobLogin { font-weight:700; font-size:18px; color:var(--matn) }
+  #hisobKarta #hisobRol { margin-top:0; font-weight:700; font-size:18px; color:var(--matn) }
+  #hisobKarta #hisobId { font-size:14px }
+  #hisobRol:empty, #hisobId:empty { display:none }
+  button.ikkinchi { background:rgba(255,255,255,.7); color:var(--asosiy) }
+  #bandqil small, #kirishForma small, #hisobKarta small, #hisobKarta p { color:var(--xira) }
+  #loginNatija p { font-family:ui-monospace, Menlo, monospace; font-size:18px; font-weight:700;
+                   color:var(--matn); user-select:text; -webkit-user-select:text; margin:6px 0 }
+
+  /* daromad grafigi va tarix */
+  #grafik { border-radius:18px; padding:14px; margin-bottom:4px }
+  .gbosh { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap }
+  #davrlar { display:flex; gap:2px; padding:3px; border-radius:12px; background:rgba(255,255,255,.45) }
+  #davrlar button { width:auto; margin:0; padding:5px 9px; font-size:12px; font-weight:600;
+                    background:transparent; color:var(--xira); border-radius:9px }
+  #davrlar button.faol { background:var(--asosiy); color:#fff }
+  #gjami { font-size:24px; font-weight:700; margin-top:10px }
+  #gosish { font-size:13px; color:var(--xira) }
+  #gosish .osdi { color:#1d7f45; font-weight:600 }
+  #gosish .tushdi { color:#b42f2f; font-weight:600 }
+  #gsvg { display:block; width:100%; height:auto; margin-top:8px }
+  #gsvg text { fill:#4b5563; font-size:9px }
+  #gsvg rect.ustun { fill:#2f6fed; opacity:.5; cursor:pointer }
+  #gsvg rect.ustun.joriy { opacity:1 }
+  #ginfo { font-size:13px; color:var(--xira); min-height:18px }
+  #yozuvlar { background:var(--oyna); border:1px solid var(--chet); border-radius:16px; padding:2px 14px;
+              -webkit-backdrop-filter:blur(18px) saturate(160%); backdrop-filter:blur(18px) saturate(160%);
+              box-shadow:var(--soya); max-height:42vh; overflow-y:auto; overscroll-behavior:contain;
+              -webkit-overflow-scrolling:touch }
+  #yozuvlar > p { margin:0; padding:10px 0; font-size:14px; border-bottom:1px solid rgba(0,0,0,.08) }
+  #yozuvlar > p:last-child { border-bottom:0 }
+</style>
+</head>
+<body>
+<div id="fon"></div>
+<header><h2 id="sarlavha">Mehmonxona</h2></header>
+<nav id="tablar" hidden></nav>
+<p id="xabar"></p>
+<div id="dialogFon" hidden>
+  <div id="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dSarlavha" aria-describedby="dMatn">
+    <h3 id="dSarlavha"></h3>
+    <p id="dMatn"></p>
+    <button id="dOk">OK</button>
+  </div>
+</div>
+
+<div id="kirish" hidden>
+  <div id="kirishTanlov">
+    <button id="kirTugma">Kirish</button>
+    <a id="botHavola">Ro'yxatdan o'tish</a>
+    <p><small>Ro'yxatdan o'tish uchun Telegram botni oching va «Start» tugmasini bosing. Login va parol shu zahoti beriladi.</small></p>
+  </div>
+  <div id="kirishForma" hidden>
+    <h3>Ilovaga kirish</h3>
+    <input id="login" placeholder="Login" autocapitalize="none" autocomplete="username">
+    <input id="parol" type="password" placeholder="Parol" autocomplete="current-password">
+    <button id="kirBtn">Kirish</button>
+    <button id="orqaga" class="ikkinchi">Orqaga</button>
+  </div>
+</div>
+<div id="bosh" hidden></div>
+<div id="xonalarB" hidden><p id="hisob"></p><div id="xonalar"></div></div>
+<div id="sorovlar" hidden></div>
+<div id="tarix" hidden>
+  <div id="grafik" class="oyna">
+    <div class="gbosh"><b>Daromad</b><div id="davrlar"></div></div>
+    <div id="gjami"></div>
+    <div id="gosish"></div>
+    <svg id="gsvg" viewBox="0 0 320 170" role="img" aria-label="Daromad grafigi"></svg>
+    <div id="ginfo"></div>
+  </div>
+  <h3>Yozuvlar</h3>
+  <div id="yozuvlar"></div>
+</div>
+<div id="bandqil" hidden>
+  <input id="ism" placeholder="Ism" maxlength="30" autocomplete="given-name">
+  <input id="familiya" placeholder="Familiya" maxlength="30" autocomplete="family-name">
+  <p><small>Ism va familiya bosh harf bilan boshlanadi (Aziz), kamida 3 tadan harfdan iborat bo'ladi va bir xil bo'lmaydi. Bir ism-familiya bilan ko'pi bilan 2 ta xona band qilinadi.</small></p>
+  <select id="tanlov"></select>
+  <button id="tolab">Hozir to'lash</button>
+  <button id="keyin">Keyinroq to'lash</button>
+</div>
+<div id="hisobB" hidden>
+  <div id="hisobKarta">
+    <p id="hisobRol"></p>
+    <p id="hisobId"></p>
+    <p id="hisobLogin"></p>
+    <div id="tasodifiyBlok" hidden>
+      <button id="loginOl">Tasodifiy yangi parol olish</button>
+      <div id="loginNatija"></div>
+    </div>
+    <div id="ozgBlok" hidden>
+      <h4>Login yoki parolni o'zgartirish</h4>
+      <input id="yLogin" placeholder="Yangi login (ixtiyoriy)" autocapitalize="none" autocomplete="off">
+      <input id="yParol" type="password" placeholder="Yangi parol (ixtiyoriy)" autocomplete="new-password">
+      <input id="jParol" type="password" placeholder="Joriy parol" autocomplete="current-password" hidden>
+      <button id="yBtn">Saqlash</button>
+      <p><small>Login: 4–20 ta kichik harf, raqam yoki _. Parol: kamida 8 belgi, harf va raqam bilan. Parol o'zgarsa, boshqa qurilmalardagi kirish bekor bo'ladi.</small></p>
+    </div>
+    <button id="chiqBtn" class="rad" hidden>Chiqish</button>
+  </div>
+</div>
+<div id="mening" hidden>
+  <h3>Xonalarim</h3><div id="xonam"></div>
+  <h3>So'rovlarim</h3><div id="sorovim"></div>
+</div>
+<p><small id="men">Yuklanmoqda...</small></p>
+
+<script>
+const tg = window.Telegram?.WebApp;
+tg?.ready();
+tg?.expand();
+const telegramda = !!tg?.initData;
+let token = "";
+try { token = localStorage.getItem("token") || ""; } catch {}
+const headers = { "X-Init-Data": tg?.initData || "", "Content-Type": "application/json" };
+if (token) headers.Authorization = "Bearer " + token;
+const $ = (id) => document.getElementById(id);
+const nomlar = { bosh: "Bosh sahifa", xonalar: "Xonalar", sorovlar: "So'rovlar", tarix: "Tarix",
+                 bandqil: "Xona band qilish", mening: "Men band qilgan xonalar", hisob: "Hisob" };
+const idlar = { xonalar: "xonalarB", hisob: "hisobB" };
+let oxirgi = "", sahifa = "bosh", rol = "tashqi", soni = 0, formaOchiq = false;
+let daromad = [], grafikDavr = "kunlik";
+
+function el(tag, matn = "") {
+  const e = document.createElement(tag);
+  e.textContent = matn;
+  return e;
+}
+function tugma(matn, bosilganda) {
+  const t = el("button", matn);
+  t.onclick = bosilganda;
+  return t;
+}
+function ikkiBosish(matn, amal) {
+  const t = tugma(matn, () => {
+    if (t.dataset.tayyor) return amal();
+    t.dataset.tayyor = 1;
+    t.textContent = "Tasdiqlash";
+  });
+  t.className = "rad";
+  return t;
+}
+const royxat = (idsi, elementlar, bosh) =>
+  $(idsi).replaceChildren(...(elementlar.length ? elementlar : [el("p", bosh)]));
+
+const ikonlar = {
+  bosh: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+  xonalar: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  sorovlar: '<path d="M4 13l2-8h12l2 8"/><path d="M4 13v6h16v-6h-5l-1 2h-4l-1-2z"/>',
+  tarix: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  bandqil: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M12 13v4M10 15h4"/>',
+  mening: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+  hisob: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+};
+const tabNomlar = { bosh: "Bosh", xonalar: "Xonalar", sorovlar: "So'rovlar", tarix: "Tarix",
+                    bandqil: "Band qilish", mening: "Xonalarim", hisob: "Hisob" };
+function tabTugma(p) {
+  const t = document.createElement("button");
+  t.className = p === sahifa ? "tab faol" : "tab";
+  t.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ikonlar[p]}</svg>`;
+  t.append(el("span", tabNomlar[p]));
+  if (p === "sorovlar" && soni > 0) t.append(el("i", String(soni)));
+  t.onclick = () => ot(p);
+  return t;
+}
+
+function korsat() {
+  const bolimlar = (rol === "admin" ? ["xonalar", "sorovlar", "tarix"] : ["xonalar", "bandqil", "mening"])
+    .concat(["hisob"]);
+  const kirishEkrani = rol === "tashqi" && !telegramda;
+  if (rol === "tashqi") sahifa = kirishEkrani ? "bosh" : "xonalar";
+  for (const p of Object.keys(nomlar)) $(idlar[p] || p).hidden = p !== sahifa || kirishEkrani;
+  document.body.classList.toggle("bosh", sahifa === "bosh");
+  $("sarlavha").textContent = sahifa === "bosh" ? "Mehmonxona" : nomlar[sahifa];
+  $("kirish").hidden = !kirishEkrani;
+  $("men").hidden = kirishEkrani;
+  $("kirishTanlov").hidden = formaOchiq;
+  $("kirishForma").hidden = !formaOchiq;
+  $("chiqBtn").hidden = telegramda || !token;
+  $("bosh").replaceChildren(
+    el("p", rol === "admin" ? "Xush kelibsiz! Xonalar, so'rovlar va tarixni pastdagi bo'limlardan boshqaring."
+                            : "Xush kelibsiz! Xonalarni ko'ring va band qiling."));
+  $("tablar").hidden = rol === "tashqi";
+  $("tablar").replaceChildren(...["bosh", ...bolimlar].map(tabTugma));
+}
+// Xabar oynasi: turi "xato" (Noto'g'ri), "ok" (Tayyor) yoki "aloqa" (Aloqa yo'q)
+const sarlavhalar = { xato: "Noto'g'ri.", ok: "Tayyor", aloqa: "Aloqa yo'q" };
+function dialog(turi, matn) {
+  $("dSarlavha").textContent = sarlavhalar[turi];
+  $("dSarlavha").className = turi;
+  $("dMatn").textContent = matn;
+  $("dMatn").hidden = !matn;
+  $("dialog").classList.toggle("qisqa", !matn);
+  $("dialogFon").hidden = false;
+  $("dOk").focus();
+}
+const dialogYop = () => { $("dialogFon").hidden = true; };
+const javobTuri = (d) => (d.aloqa ? "aloqa" : d.xato ? "xato" : "ok");
+function tizimdanChiq() {
+  token = "";
+  delete headers.Authorization;
+  try { localStorage.removeItem("token"); } catch {}
+  oxirgi = "";
+  sahifa = "bosh";
+  formaOchiq = false;
+  yukla();
+}
+function ot(p) {
+  // har bo'lim almashishi tarixga yoziladi, shunda "Orqaga" oldingi bo'limga qaytaradi
+  if (p !== sahifa) history.pushState({ sahifa: p }, "");
+  sahifa = p;
+  $("xabar").textContent = "";
+  korsat();
+  window.scrollTo(0, 0);
+}
+
+async function yubor(yol, tana) {
+  let d;
+  try {
+    d = await (await fetch("/api/" + yol, { method: "POST", headers, body: JSON.stringify(tana) })).json();
+  } catch {
+    d = { xato: "Internetni tekshiring.", aloqa: true };
+  }
+  document.activeElement.blur();
+  oxirgi = "";
+  await yukla();
+  if (yol === "sorov" && !d.xato) ot("mening");
+  dialog(javobTuri(d), d.qisqa ? "" : d.xato || d.xabar);
+  window.scrollTo(0, 0);
+}
+
+const vaqtMatni = (t) => {
+  const d = new Date(t * 1000), n2 = (n) => String(n).padStart(2, "0");
+  return `${d.getDate()}.${n2(d.getMonth() + 1)} ${n2(d.getHours())}:${n2(d.getMinutes())}`;
+};
+const tolovMatni = (x) => (x.tolandi ? "To'langan" : "To'lanmagan");
+
+function xonaKarta(x) {
+  const k = el("div");
+  k.className = x.band ? "karta band" : "karta";
+  const rasm = el("img");
+  rasm.src = x.raqam <= 104 ? "/xona1.jpg" : "/xona2.jpg";
+  rasm.alt = "Xona " + x.raqam;
+  rasm.loading = "lazy";
+  const m = el("div");
+  m.className = "malumot";
+  k.append(rasm, m);
+  m.append(el("b", "Xona " + x.raqam), el("div", pul(x.narx) + " so'm/kecha"),
+    el("div", x.band ? "Band" + (x.mehmon ? ": " + x.mehmon : "") : "BO'SH"));
+  if (x.band && x.boshaydi) m.append(el("div", "Bo'shaydi: " + vaqtMatni(x.boshaydi)));
+  if (rol === "mehmon" && !x.band)
+    m.append(tugma("Tanlash", () => { $("tanlov").value = x.raqam; ot("bandqil"); }));
+  if (rol === "mehmon" && x.band && !x.meniki)
+    m.append(x.kutaman
+      ? tugma("✓ Xabar beriladi (bekor)", () => yubor("kutma", { raqam: x.raqam }))
+      : tugma("Bo'shaganda xabar bering", () => yubor("kut", { raqam: x.raqam })));
+  if (rol !== "admin") return k;
+  if (x.band) {
+    m.append(el("div", tolovMatni(x)));
+    if (!x.tolandi) m.append(tugma("To'landi", () => yubor("tola", { raqam: x.raqam })));
+    m.append(ikkiBosish("Bo'shatish", () => yubor("bosh", { raqam: x.raqam })));
+  } else {
+    const i = el("input");
+    i.placeholder = "Mehmon ismi";
+    m.append(i, tugma("Band qilish", () => yubor("band", { raqam: x.raqam, ism: i.value })));
+  }
+  return k;
+}
+function meningXonam(x) {
+  const k = el("div");
+  k.className = "karta band";
+  k.append(el("b", "Xona " + x.raqam), el("div", tolovMatni(x)));
+  if (x.tolandi) k.append(el("div", "Bekor qilsangiz: 2 soatgacha 90%, 6 soatgacha 80%, keyin 70% qaytariladi."));
+  if (!x.tolandi) k.append(tugma(`To'lov qilish: ${pul(x.narx)} so'm`, () => yubor("tola", { raqam: x.raqam })));
+  k.append(ikkiBosish(x.tolandi ? "Bekor qilib, pulni qaytarish" : "Bekor qilish", () => yubor("bekor", { raqam: x.raqam })));
+  return k;
+}
+function meningSorovim(s, narx) {
+  const k = el("div");
+  k.className = "karta";
+  k.append(el("div", `Xona ${s.raqam}: ${s.holat}`));
+  if (s.holat === "kutilmoqda")
+    k.append(tugma(`To'lov qilish: ${pul(narx)} so'm`, () => yubor("tola", { sorov: s.id })),
+      ikkiBosish("Bekor qilish", () => yubor("bekor", { sorov: s.id })));
+  return k;
+}
+function sorovKarta(s) {
+  const k = el("div");
+  k.className = "karta";
+  k.append(el("b", s.ism + " " + s.familiya), el("div", `Xona ${s.raqam}, keyin to'laydi`),
+    tugma("Qabul qilish", () => yubor("javob", { id: s.id, qabul: true })),
+    ikkiBosish("Rad etish", () => yubor("javob", { id: s.id, qabul: false })));
+  return k;
+}
+
+// ---- Daromad grafigi: daromad = [{ t: unix soniya, summa: so'm }], qaytarilgan pul manfiy ----
+const oylar = ["Yan", "Fev", "Mar", "Apr", "May", "Iyn", "Iyl", "Avg", "Sen", "Okt", "Noy", "Dek"];
+const davrMalumot = { kunlik: ["Kunlik", "Bugun", "kechagiga"], haftalik: ["Haftalik", "Bu hafta", "o'tgan haftaga"],
+                  oylik: ["Oylik", "Bu oy", "o'tgan oyga"], yillik: ["Yillik", "Bu yil", "o'tgan yilga"] };
+const pul = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+const qisqa = (n) => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + " mln"
+  : n >= 1e3 ? Math.round(n / 1e3) + " ming" : String(Math.round(n));
+
+function oraliqlar() {
+  const h = new Date(), y = h.getFullYear(), m = h.getMonth(), k = h.getDate(), r = [];
+  if (grafikDavr === "kunlik")
+    for (let i = 13; i >= 0; i--) {
+      const a = new Date(y, m, k - i);
+      r.push([a, new Date(y, m, k - i + 1), `${a.getDate()}.${a.getMonth() + 1}`]);
+    }
+  else if (grafikDavr === "haftalik") {
+    const dush = k - ((h.getDay() + 6) % 7);
+    for (let i = 11; i >= 0; i--) {
+      const a = new Date(y, m, dush - 7 * i);
+      r.push([a, new Date(y, m, dush - 7 * i + 7), `${a.getDate()}.${a.getMonth() + 1}`]);
+    }
+  } else if (grafikDavr === "oylik")
+    for (let i = 11; i >= 0; i--) {
+      const a = new Date(y, m - i, 1);
+      r.push([a, new Date(y, m - i + 1, 1), oylar[a.getMonth()]]);
+    }
+  else
+    for (let i = 4; i >= 0; i--) r.push([new Date(y - i, 0, 1), new Date(y - i + 1, 0, 1), String(y - i)]);
+  return r;
+}
+
+function svgEl(tag, atr = {}, matn = "") {
+  const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [a, v] of Object.entries(atr)) e.setAttribute(a, v);
+  if (matn) e.textContent = matn;
+  return e;
+}
+
+function grafikChiz() {
+  $("davrlar").replaceChildren(...Object.entries(davrMalumot).map(([kalit, [nom]]) => {
+    const t = tugma(nom, () => { grafikDavr = kalit; grafikChiz(); });
+    if (kalit === grafikDavr) t.className = "faol";
+    return t;
+  }));
+  const ustunlar = oraliqlar().map(([a, b, nom]) => ({
+    nom, summa: daromad.reduce((s, x) => (x.t * 1000 >= a && x.t * 1000 < b ? s + x.summa : s), 0),
+  }));
+  const joriy = ustunlar[ustunlar.length - 1].summa, avval = ustunlar[ustunlar.length - 2].summa;
+  const [, joriyNomi, solishtirish] = davrMalumot[grafikDavr];
+  $("gjami").textContent = `${pul(joriy)} so'm`;
+  const osish = $("gosish");
+  osish.textContent = `${joriyNomi} (davom etmoqda). `;
+  if (avval > 0) {
+    const f = Math.round(((joriy - avval) / avval) * 100);
+    const s = el("span", `${f >= 0 ? "▲ +" : "▼ "}${f}%`);
+    s.className = f >= 0 ? "osdi" : "tushdi";
+    osish.append(s, ` ${solishtirish} nisbatan`);
+  } else osish.append(joriy > 0 ? "Oldingi davrda daromad bo'lmagan" : "Hali daromad yo'q");
+
+  const W = 320, H = 170, ch = 8, yuq = 18, past = 24;
+  const eng = Math.max(...ustunlar.map((u) => u.summa), 1), n = ustunlar.length;
+  const kenglik = (W - 2 * ch) / n, qalin = kenglik * 0.66;
+  const svg = $("gsvg");
+  svg.replaceChildren(svgEl("line", { x1: ch, x2: W - ch, y1: H - past, y2: H - past, stroke: "rgba(0,0,0,.18)" }),
+    svgEl("text", { x: ch, y: 10 }, qisqa(eng) + " so'm"));
+  const qadam = Math.ceil(n / 7);
+  ustunlar.forEach((u, i) => {
+    const bal = Math.max(0, (u.summa / eng) * (H - past - yuq));
+    const x = ch + i * kenglik + (kenglik - qalin) / 2;
+    const r = svgEl("rect", { x, y: H - past - bal, width: qalin, height: Math.max(bal, 1.5), rx: 3,
+      class: i === n - 1 ? "ustun joriy" : "ustun" });
+    r.append(svgEl("title", {}, `${u.nom}: ${pul(u.summa)} so'm`));
+    r.onclick = () => { $("ginfo").textContent = `${u.nom}: ${pul(u.summa)} so'm`; };
+    svg.append(r);
+    if ((n - 1 - i) % qadam === 0)
+      svg.append(svgEl("text", { x: x + qalin / 2, y: H - 8, "text-anchor": "middle" }, u.nom));
+  });
+  $("ginfo").textContent = daromad.length ? "Ustunni bosib, summani ko'ring." : "Daromad ma'lumoti hali yo'q.";
+}
+
+function chiz(d) {
+  rol = d.xodim ? "admin" : d.kirgan ? "mehmon" : "tashqi";
+  $("hisobLogin").textContent = d.login ? "Login: " + d.login : telegramda ? "Hali login berilmagan. Pastdagi tugma bilan login va parol oling." : "";
+  $("hisobRol").textContent = rol === "admin" ? "Boshqaruv paneli" : "";
+  $("hisobId").textContent = rol === "admin" && d.id ? "Telegram ID: " + d.id : "";
+  $("tasodifiyBlok").hidden = !telegramda;
+  $("jParol").hidden = telegramda;
+  $("ozgBlok").hidden = !d.login;
+  $("men").textContent = rol === "tashqi" ? (telegramda ? "Band qilish uchun botdan oching." : "Band qilish uchun yuqorida tizimga kiring.") : "";
+  if (rol === "tashqi" && token) { token = ""; delete headers.Authorization; try { localStorage.removeItem("token"); } catch {} }
+  const bandlar = d.xonalar.filter((x) => x.band);
+  const summa = (r) => r.reduce((s, x) => s + x.narx, 0);
+  $("hisob").textContent = `Band xonalar: ${bandlar.length}/8`;
+  $("xonalar").replaceChildren(...d.xonalar.map(xonaKarta));
+  if (rol === "admin") {
+    soni = d.sorovlar.length;
+    royxat("sorovlar", d.sorovlar.map(sorovKarta), "Yangi so'rov yo'q.");
+    royxat("yozuvlar", d.yozuvlar.map((y) => el("p", `${y.vaqt} · ${y.matn}`)), "Tarix bo'sh.");
+    daromad = d.daromad || [];
+    grafikChiz();
+  } else if (rol === "mehmon") {
+    const eski = $("tanlov").value;
+    $("tanlov").replaceChildren(new Option("Xonani tanlang", ""),
+      ...d.xonalar.filter((x) => !x.band).map((x) => new Option(`Xona ${x.raqam}: ${pul(x.narx)} so'm`, x.raqam)));
+    $("tanlov").value = eski;
+    if ($("tanlov").selectedIndex < 0) $("tanlov").value = "";
+    royxat("xonam", d.xonalar.filter((x) => x.meniki).map(meningXonam), "Hozircha yo'q.");
+    royxat("sorovim", d.sorovlar.map((s) => meningSorovim(s, d.xonalar.find((x) => x.raqam === s.raqam).narx)), "Hozircha yo'q.");
+  }
+  korsat();
+}
+
+async function yukla() {
+  try {
+    const matn = await (await fetch("/api/holat", { headers })).text();
+    const yozyapti = document.activeElement.tagName === "INPUT" && $("xonalar").contains(document.activeElement);
+    if (matn === oxirgi || yozyapti) return;
+    chiz(JSON.parse(matn));
+    oxirgi = matn;
+  } catch {
+    $("xabar").textContent = "Ma'lumot yuklanmadi. Internetni tekshiring.";
+  }
+}
+
+const band = (tolov) => yubor("sorov",
+  { ism: $("ism").value, familiya: $("familiya").value, raqam: $("tanlov").value, tolov });
+$("kirTugma").onclick = () => { history.pushState({ forma: true }, ""); formaOchiq = true; korsat(); };
+$("orqaga").onclick = () => history.back();
+window.addEventListener("popstate", (e) => {
+  let p = e.state?.sahifa || "bosh";
+  // boshqa rolga tegishli bo'lim ochilib qolmasin
+  if ((rol === "admin" ? ["bandqil", "mening"] : ["sorovlar", "tarix"]).includes(p)) p = "bosh";
+  sahifa = p;
+  formaOchiq = !!e.state?.forma;
+  $("xabar").textContent = "";
+  dialogYop();
+  korsat();
+  window.scrollTo(0, 0);
+});
+$("chiqBtn").onclick = tizimdanChiq;
+$("yBtn").onclick = async () => {
+  let d;
+  try {
+    d = await (await fetch("/api/hisobYangila", { method: "POST", headers,
+      body: JSON.stringify({ login: $("yLogin").value, parol: $("yParol").value, joriy: $("jParol").value }) })).json();
+  } catch {
+    d = { xato: "Internetni tekshiring.", aloqa: true };
+  }
+  if (d.xato) { dialog(javobTuri(d), d.xato); return; }
+  if (d.token) {
+    token = d.token;
+    headers.Authorization = "Bearer " + token;
+    try { localStorage.setItem("token", token); } catch {}
+  }
+  for (const i of ["yLogin", "yParol", "jParol"]) $(i).value = "";
+  oxirgi = "";
+  await yukla();
+  dialog("ok", d.xabar);
+};
+$("kirBtn").onclick = async () => {
+  let d;
+  try {
+    d = await (await fetch("/api/kirish", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ login: $("login").value, parol: $("parol").value }) })).json();
+  } catch {
+    d = { xato: "Internetni tekshiring.", aloqa: true };
+  }
+  if (d.xato) { dialog(javobTuri(d), d.xato); return; }
+  token = d.token;
+  headers.Authorization = "Bearer " + token;
+  try { localStorage.setItem("token", token); } catch {}
+  $("parol").value = "";
+  if (history.state?.forma) history.back();   // kirish oynasi tarixda qolmasin
+  formaOchiq = false;
+  oxirgi = "";
+  await yukla();
+  ot("bosh");
+};
+$("loginOl").onclick = async () => {
+  let d;
+  try {
+    d = await (await fetch("/api/hisob", { method: "POST", headers, body: "{}" })).json();
+  } catch {
+    d = { xato: "Internetni tekshiring.", aloqa: true };
+  }
+  if (d.xato) { $("loginNatija").replaceChildren(); dialog(javobTuri(d), d.xato); return; }
+  $("loginNatija").replaceChildren(el("p", "Login: " + d.login), el("p", "Parol: " + d.parol));
+  oxirgi = "";
+  yukla();
+};
+if (!telegramda)
+  fetch("/api/bot").then((r) => r.json()).then((d) => {
+    if (d.username) $("botHavola").href = "https://t.me/" + d.username + "?start=ilova";
+  }).catch(() => {});
+$("botHavola").onclick = (e) => {
+  if (!$("botHavola").getAttribute("href")) { e.preventDefault(); dialog("aloqa", "Internetni tekshiring va qayta urinib ko'ring."); }
+};
+$("dOk").onclick = dialogYop;
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" || e.key === "Enter") dialogYop(); });
+$("tolab").onclick = () => band(true);
+$("keyin").onclick = () => band(false);
+
+// sahifa qayta yuklansa, tarixdagi eski holat tozalanadi
+history.replaceState(null, "");
+yukla();
+setInterval(() => { if (!document.hidden) yukla(); }, 10000);
+</script>
+</body>
+</html>
