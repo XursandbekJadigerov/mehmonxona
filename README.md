@@ -51,6 +51,7 @@ Sayt: https://mehmonxona.mehmonxona.workers.dev
 - Admin so'rovni qabul qiladi yoki rad etadi.
 - Tarix bo'limi (Telegram ID faqat adminga ko'rinadi).
 - Namunaviy to'lov: hozir yoki keyinroq.
+- Admin xona qo'shadi, o'chiradi va narxini o'zgartiradi.
 
 ### Qoidalar
 
